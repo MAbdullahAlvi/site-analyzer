@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SiteAnalyzer — Professional Audit Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0d14;
+  --surface: #13131f;
+  --surface2: #1a1a2e;
+  --border: #252540;
+  --accent: #e94560;
+  --accent2: #7c3aed;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --info: #3b82f6;
+  --text: #e2e2f0;
+  --muted: #6b7280;
+  --mono: 'Space Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
+
+/* NAV */
+nav {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 32px;
+  display: flex; align-items: center; gap: 12px;
+  position: sticky; top: 0; z-index: 100;
+}
+.logo { font-family: var(--mono); font-weight: 700; font-size: 18px; color: var(--accent); letter-spacing: -1px; }
+.logo span { color: var(--text); }
+.nav-badge { background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; letter-spacing: 1px; }
+
+/* HERO */
+.hero {
+  max-width: 900px; margin: 80px auto 0; padding: 0 24px 60px;
+  text-align: center;
+}
+.hero h1 { font-size: 52px; font-weight: 700; line-height: 1.1; letter-spacing: -2px; margin-bottom: 16px; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero p { font-size: 17px; color: var(--muted); max-width: 560px; margin: 0 auto 40px; line-height: 1.7; }
+
+/* CRAWL FORM */
+.crawl-form {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+  max-width: 820px;
+  margin: 0 auto;
+}
+.form-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 20px; }
+.form-options { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-group label {
+  display: block; font-size: 12px; font-weight: 600; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 8px;
+}
+input[type="text"], input[type="number"], select {
+  width: 100%; background: var(--bg); border: 1px solid var(--border);
+  color: var(--text); padding: 12px 16px; border-radius: 10px; font-size: 15px;
+  font-family: var(--sans); transition: border-color 0.2s;
+  outline: none;
+}
+input:focus, select:focus { border-color: var(--accent); }
+select option { background: var(--surface); }
+
+.btn-crawl {
+  background: var(--accent); color: #fff; border: none; padding: 12px 28px;
+  border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer;
+  white-space: nowrap; transition: all 0.2s; font-family: var(--sans);
+  align-self: end;
+}
+.btn-crawl:hover { background: #d63651; transform: translateY(-1px); }
+.btn-crawl:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* PROGRESS */
+#progress-section { display: none; max-width: 820px; margin: 32px auto 0; padding: 0 24px; }
+.progress-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 28px;
+}
+.progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.progress-title { font-weight: 600; font-size: 16px; }
+.progress-pct { font-family: var(--mono); font-size: 24px; color: var(--accent); font-weight: 700; }
+.progress-bar-bg { background: var(--border); border-radius: 99px; height: 8px; overflow: hidden; }
+.progress-bar-fill {
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  height: 100%; border-radius: 99px;
+  transition: width 0.5s ease; width: 0%;
+}
+.progress-msg { margin-top: 12px; font-size: 13px; color: var(--muted); font-family: var(--mono); }
+
+/* RESULTS */
+#results-section { display: none; max-width: 1200px; margin: 40px auto; padding: 0 24px 60px; }
+
+.section-title {
+  font-size: 22px; font-weight: 700; letter-spacing: -0.5px;
+  margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
+}
+.section-title::before {
+  content: ''; display: block; width: 4px; height: 22px;
+  background: var(--accent); border-radius: 2px;
+}
+
+/* STAT GRID */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 32px; }
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 20px; transition: border-color 0.2s;
+}
+.stat-card:hover { border-color: var(--accent); }
+.stat-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 8px; }
+.stat-value { font-family: var(--mono); font-size: 28px; font-weight: 700; line-height: 1; }
+.stat-value.success { color: var(--success); }
+.stat-value.danger { color: var(--danger); }
+.stat-value.warning { color: var(--warning); }
+.stat-value.info { color: var(--info); }
+
+/* SCORE RING */
+.score-section { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; margin-bottom: 32px; }
+.score-ring-wrap { position: relative; width: 120px; height: 120px; }
+.score-ring-wrap svg { transform: rotate(-90deg); }
+.score-ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.score-ring-num { font-family: var(--mono); font-size: 26px; font-weight: 700; }
+.score-ring-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+.score-dist { display: flex; gap: 12px; flex-wrap: wrap; }
+.score-dist-item { display: flex; align-items: center; gap: 8px; }
+.score-dot { width: 10px; height: 10px; border-radius: 50%; }
+.score-dist-label { font-size: 13px; color: var(--muted); }
+.score-dist-count { font-family: var(--mono); font-weight: 700; font-size: 14px; }
+
+/* TABS */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 24px; overflow-x: auto; }
+.tab-btn {
+  background: none; border: none; color: var(--muted); padding: 10px 18px;
+  font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap;
+  border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.2s;
+  font-family: var(--sans);
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* TABLE */
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th {
+  background: var(--surface2); color: var(--muted); font-size: 11px;
+  font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px;
+  padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border);
+}
+.data-table td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.data-table tr:hover td { background: rgba(255,255,255,0.02); }
+.data-table tr:last-child td { border-bottom: none; }
+.table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; overflow-x: auto; }
+.url-cell { font-family: var(--mono); font-size: 12px; color: var(--info); max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.url-cell a { color: inherit; text-decoration: none; }
+.url-cell a:hover { text-decoration: underline; }
+
+/* BADGES */
+.badge {
+  display: inline-block; padding: 2px 8px; border-radius: 99px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+}
+.badge-success { background: rgba(16,185,129,0.15); color: var(--success); }
+.badge-danger { background: rgba(239,68,68,0.15); color: var(--danger); }
+.badge-warning { background: rgba(245,158,11,0.15); color: var(--warning); }
+.badge-info { background: rgba(59,130,246,0.15); color: var(--info); }
+.badge-muted { background: rgba(107,114,128,0.15); color: var(--muted); }
+
+/* SCORE BAR */
+.score-bar-wrap { display: flex; align-items: center; gap: 10px; }
+.score-mini-bar { flex: 1; height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
+.score-mini-fill { height: 100%; border-radius: 99px; transition: width 1s; }
+.score-num { font-family: var(--mono); font-size: 12px; font-weight: 700; min-width: 30px; }
+
+/* ISSUES LIST */
+.issues-list { list-style: none; }
+.issues-list li {
+  display: flex; align-items: flex-start; gap: 10px; padding: 10px 0;
+  border-bottom: 1px solid var(--border); font-size: 13px;
+}
+.issues-list li:last-child { border-bottom: none; }
+.issue-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--danger); flex-shrink: 0; margin-top: 5px; }
+.issue-count { font-family: var(--mono); font-weight: 700; color: var(--accent); margin-left: auto; white-space: nowrap; font-size: 12px; }
+
+/* DOWNLOAD BTNs */
+.download-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 32px; }
+.btn-download {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text); padding: 11px 20px; border-radius: 10px;
+  font-size: 14px; font-weight: 500; cursor: pointer; text-decoration: none;
+  transition: all 0.2s; font-family: var(--sans);
+}
+.btn-download:hover { border-color: var(--accent); color: var(--accent); }
+.btn-download .icon { font-size: 18px; }
+.btn-new { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-new:hover { background: #d63651; color: #fff; border-color: #d63651; }
+
+/* CHIPS */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; font-size: 11px; color: var(--muted); font-family: var(--mono); }
+
+/* SCROLL */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+.pulsing { animation: pulse 1.5s infinite; }
+
+@media (max-width: 640px) {
+  .hero h1 { font-size: 32px; }
+  .form-row { grid-template-columns: 1fr; }
+  .form-options { grid-template-columns: 1fr; }
+  .score-section { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Site<span>Analyzer</span></div>
+
+</nav>
+
+<div class="hero">
+  <h1>SiteAnalyzer<br><em>SEO Crawler</em></h1>
+  <p>Deep crawl any website, analyze all internal and external links, detect SEO issues and generate a full professional report.</p>
+
+  <div class="crawl-form">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Website URL</label>
+        <input type="text" id="url-input" placeholder="https://example.com" />
+      </div>
+      <button class="btn-crawl" id="start-btn" onclick="startCrawl()">
+        ▶ Start Audit
+      </button>
+    </div>
+    <div class="form-options">
+      <div class="form-group">
+        <label>Max Pages to Crawl</label>
+        <select id="max-pages">
+          <option value="20">20 pages (Fast)</option>
+          <option value="50" selected>50 pages</option>
+          <option value="100">100 pages</option>
+          <option value="200">200 pages (Deep)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Max Depth</label>
+        <select id="max-depth">
+          <option value="2">2 levels</option>
+          <option value="3" selected>3 levels</option>
+          <option value="5">5 levels</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div id="progress-section">
+  <div class="progress-card">
+    <div class="progress-header">
+      <span class="progress-title pulsing" id="progress-title">🔍 Crawling website...</span>
+      <span class="progress-pct" id="progress-pct">0%</span>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-bar"></div></div>
+    <div class="progress-msg" id="progress-msg">Initializing...</div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="results-section">
+  <!-- Download buttons -->
+  <div class="download-row" id="download-row">
+    <button class="btn-download btn-new" onclick="newAudit()">
+      <span class="icon">↺</span> New Audit
+    </button>
+  
+<a class="btn-download" id="pdf-btn" href="#" target="_blank">
+  <span class="icon">📄</span> Download PDF Report
+</a>
+<a class="btn-download" id="json-btn" href="#" target="_blank">
+  <span class="icon">💾</span> Download JSON Data
+</a>
+
+  </div>
+
+  <!-- Overview Stats -->
+  <div class="section-title">Overview</div>
+  <div class="stat-grid" id="stat-grid"></div>
+
+  <!-- SEO Score Ring -->
+  <div class="score-section" id="score-section"></div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('pages')">Pages</button>
+    <button class="tab-btn" onclick="switchTab('issues')">Issues</button>
+    <button class="tab-btn" onclick="switchTab('broken')">Broken Links</button>
+    <button class="tab-btn" onclick="switchTab('external')">External Links</button>
+    <button class="tab-btn" onclick="switchTab('performance')">Performance</button>
+  </div>
+
+  <div id="tab-pages" class="tab-panel active"></div>
+  <div id="tab-issues" class="tab-panel"></div>
+  <div id="tab-broken" class="tab-panel"></div>
+  <div id="tab-external" class="tab-panel"></div>
+  <div id="tab-performance" class="tab-panel"></div>
+</div>
+
+<script>
+let currentJobId = null;
+let pollInterval = null;
+
+function startCrawl() {
+  const url = document.getElementById('url-input').value.trim();
+  if (!url) { alert('Please enter a URL'); return; }
+
+  const maxPages = document.getElementById('max-pages').value;
+  const maxDepth = document.getElementById('max-depth').value;
+
+  document.getElementById('start-btn').disabled = true;
+  document.getElementById('progress-section').style.display = 'block';
+  document.getElementById('results-section').style.display = 'none';
+  document.querySelector('.hero').scrollIntoView({ behavior: 'smooth' });
+
+  fetch('/api/crawl/start', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url, max_pages: maxPages, max_depth: maxDepth })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.error) { alert(data.error); resetUI(); return; }
+    currentJobId = data.job_id;
+    pollInterval = setInterval(pollStatus, 1500);
+  })
+  .catch(e => { alert('Error: ' + e.message); resetUI(); });
+}
+
+function pollStatus() {
+  if (!currentJobId) return;
+  fetch(`/api/crawl/status/${currentJobId}`)
+  .then(r => r.json())
+  .then(data => {
+    updateProgress(data.progress, data.message);
+    if (data.status === 'completed') {
+      clearInterval(pollInterval);
+      showResults(data.result);
+    } else if (data.status === 'error') {
+      clearInterval(pollInterval);
+      alert('Crawl error: ' + data.error);
+      resetUI();
+    }
+  });
+}
+
+function updateProgress(pct, msg) {
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-msg').textContent = msg;
+}
+
+function showResults(report) {
+  document.getElementById('progress-section').style.display = 'none';
+  document.getElementById('results-section').style.display = 'block';
+  document.getElementById('start-btn').disabled = false;
+
+  // Download links
+  document.getElementById('pdf-btn').href = `/api/crawl/report/${currentJobId}/pdf`;
+  document.getElementById('json-btn').href = `/api/crawl/report/${currentJobId}/json`;
+
+  renderStats(report);
+  renderScoreSection(report);
+  renderPagesTab(report);
+  renderIssuesTab(report);
+  renderBrokenTab(report);
+  renderExternalTab(report);
+  renderPerformanceTab(report);
+
+  document.getElementById('results-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+function renderStats(r) {
+  const s = r.summary;
+  const stats = [
+    { label: 'Pages Crawled', value: s.total_pages, cls: '' },
+    { label: 'Working Pages', value: s.working_pages, cls: 'success' },
+    { label: 'Broken Pages', value: s.broken_pages, cls: s.broken_pages > 0 ? 'danger' : 'success' },
+    { label: 'Avg SEO Score', value: s.avg_seo_score + '/100', cls: s.avg_seo_score >= 70 ? 'success' : s.avg_seo_score >= 50 ? 'warning' : 'danger' },
+    { label: 'Internal Links', value: s.total_internal_links, cls: 'info' },
+    { label: 'External Links', value: s.total_external_links, cls: '' },
+    { label: 'Broken Ext. Links', value: s.broken_external_links, cls: s.broken_external_links > 0 ? 'danger' : 'success' },
+    { label: 'Avg Load Time', value: s.avg_load_time + 's', cls: s.avg_load_time > 2 ? 'warning' : 'success' },
+  ];
+  document.getElementById('stat-grid').innerHTML = stats.map(s =>
+    `<div class="stat-card">
+      <div class="stat-label">${s.label}</div>
+      <div class="stat-value ${s.cls}">${s.value}</div>
+    </div>`
+  ).join('');
+}
+
+function renderScoreSection(r) {
+  const score = r.summary.avg_seo_score;
+  const dist = r.seo_health.score_distribution;
+  const circumference = 2 * Math.PI * 50;
+  const offset = circumference - (score / 100) * circumference;
+  const color = score >= 80 ? '#10b981' : score >= 60 ? '#3b82f6' : score >= 40 ? '#f59e0b' : '#ef4444';
+
+  document.getElementById('score-section').innerHTML = `
+    <div class="score-ring-wrap">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="var(--border)" stroke-width="10"/>
+        <circle cx="60" cy="60" r="50" fill="none" stroke="${color}" stroke-width="10"
+          stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"
+          stroke-linecap="round" style="transition:stroke-dashoffset 1.5s ease"/>
+      </svg>
+      <div class="score-ring-center">
+        <span class="score-ring-num" style="color:${color}">${score}</span>
+        <span class="score-ring-label">SEO Score</span>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:18px;font-weight:700;margin-bottom:14px">Score Distribution</div>
+      <div class="score-dist">
+        <div class="score-dist-item"><div class="score-dot" style="background:#10b981"></div><span class="score-dist-label">Excellent (80+)</span>&nbsp;<span class="score-dist-count">${dist.excellent}</span></div>
+        <div class="score-dist-item"><div class="score-dot" style="background:#3b82f6"></div><span class="score-dist-label">Good (60–79)</span>&nbsp;<span class="score-dist-count">${dist.good}</span></div>
+        <div class="score-dist-item"><div class="score-dot" style="background:#f59e0b"></div><span class="score-dist-label">Fair (40–59)</span>&nbsp;<span class="score-dist-count">${dist.fair}</span></div>
+        <div class="score-dist-item"><div class="score-dot" style="background:#ef4444"></div><span class="score-dist-label">Poor (&lt;40)</span>&nbsp;<span class="score-dist-count">${dist.poor}</span></div>
+      </div>
+    </div>
+  `;
+}
+
+function scoreColor(s) {
+  if (s >= 80) return '#10b981';
+  if (s >= 60) return '#3b82f6';
+  if (s >= 40) return '#f59e0b';
+  return '#ef4444';
+}
+
+function statusBadge(code) {
+  if (!code) return '<span class="badge badge-danger">ERR</span>';
+  if (code >= 500) return `<span class="badge badge-danger">${code}</span>`;
+  if (code >= 400) return `<span class="badge badge-danger">${code}</span>`;
+  if (code >= 300) return `<span class="badge badge-warning">${code}</span>`;
+  return `<span class="badge badge-success">${code}</span>`;
+}
+
+function renderPagesTab(r) {
+  const pages = r.pages || [];
+  let html = `<div class="table-wrap"><table class="data-table">
+    <thead><tr>
+      <th>URL</th><th>SEO Score</th><th>Status</th><th>Load Time</th><th>Title</th><th>Issues</th>
+    </tr></thead><tbody>`;
+  pages.forEach(p => {
+    const sc = p.seo_score || 0;
+    const issueCount = (p.issues || []).length;
+    html += `<tr>
+      <td class="url-cell"><a href="${p.url}" target="_blank">${truncate(p.url, 50)}</a></td>
+      <td>
+        <div class="score-bar-wrap">
+          <div class="score-mini-bar"><div class="score-mini-fill" style="width:${sc}%;background:${scoreColor(sc)}"></div></div>
+          <span class="score-num" style="color:${scoreColor(sc)}">${sc}</span>
+        </div>
+      </td>
+      <td>${statusBadge(p.status_code)}</td>
+      <td style="font-family:var(--mono);font-size:12px">${p.load_time}s</td>
+      <td style="font-size:12px;color:var(--muted);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.title || '<span style="color:var(--danger)">Missing</span>'}</td>
+      <td>${issueCount > 0 ? `<span class="badge badge-danger">${issueCount}</span>` : '<span class="badge badge-success">0</span>'}</td>
+    </tr>`;
+  });
+  html += '</tbody></table></div>';
+  document.getElementById('tab-pages').innerHTML = html;
+}
+
+function renderIssuesTab(r) {
+  const health = r.seo_health;
+  const missing = [
+    { label: 'Pages Missing Title', count: health.pages_no_title, severity: 'high' },
+    { label: 'Pages Missing Meta Description', count: health.pages_no_meta, severity: 'high' },
+    { label: 'Pages Missing H1 Tag', count: health.pages_no_h1, severity: 'medium' },
+    { label: 'Pages Missing Canonical', count: health.pages_no_canonical, severity: 'medium' },
+  ];
+
+  let html = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">';
+
+  // Missing elements card
+  html += `<div><div class="section-title" style="font-size:15px">Missing Elements</div>
+  <div class="table-wrap"><table class="data-table"><thead><tr><th>Element</th><th>Affected</th><th>Priority</th></tr></thead><tbody>`;
+  missing.forEach(m => {
+    const badge = m.severity === 'high' ? 'badge-danger' : 'badge-warning';
+    html += `<tr><td>${m.label}</td><td style="font-family:var(--mono);font-weight:700">${m.count}</td><td><span class="badge ${badge}">${m.severity.toUpperCase()}</span></td></tr>`;
+  });
+  html += '</tbody></table></div></div>';
+
+  // Top issues card
+  html += `<div><div class="section-title" style="font-size:15px">Top Issues</div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px">
+  <ul class="issues-list">`;
+  (health.top_issues || []).forEach(item => {
+    html += `<li><div class="issue-dot"></div><span>${item.issue}</span><span class="issue-count">${item.count} pages</span></li>`;
+  });
+  html += '</ul></div></div>';
+
+  html += '</div>';
+  document.getElementById('tab-issues').innerHTML = html;
+}
+
+function renderBrokenTab(r) {
+  const broken = r.broken_pages || [];
+  if (!broken.length) {
+    document.getElementById('tab-broken').innerHTML = `<div style="text-align:center;padding:60px;color:var(--success)">
+      <div style="font-size:48px">✓</div>
+      <div style="font-size:18px;font-weight:700;margin-top:12px">No broken pages found!</div>
+    </div>`;
+    return;
+  }
+  let html = `<div class="table-wrap"><table class="data-table"><thead><tr><th>URL</th><th>Error</th></tr></thead><tbody>`;
+  broken.forEach(p => {
+    html += `<tr><td class="url-cell">${truncate(p.url, 70)}</td><td><span class="badge badge-danger">${p.error || 'Unknown'}</span></td></tr>`;
+  });
+  html += '</tbody></table></div>';
+  document.getElementById('tab-broken').innerHTML = html;
+}
+
+function renderExternalTab(r) {
+  const links = r.external_links || [];
+  let html = `<div style="margin-bottom:16px;display:flex;gap:12px">
+    <span class="badge badge-success">✓ Working: ${links.filter(l=>!l.is_broken).length}</span>
+    <span class="badge badge-danger">✗ Broken: ${(r.broken_external_links||[]).length}</span>
+  </div>`;
+  html += `<div class="table-wrap"><table class="data-table"><thead><tr><th>URL</th><th>Status</th><th>Source Page</th></tr></thead><tbody>`;
+  links.slice(0, 100).forEach(l => {
+    const broken = l.is_broken || l.status === 0 || l.status >= 400;
+    html += `<tr>
+      <td class="url-cell"><a href="${l.url}" target="_blank">${truncate(l.url, 55)}</a></td>
+      <td>${statusBadge(l.status)}</td>
+      <td class="url-cell" style="font-size:11px">${truncate(l.source || '', 45)}</td>
+    </tr>`;
+  });
+  html += '</tbody></table></div>';
+  document.getElementById('tab-external').innerHTML = html;
+}
+
+function renderPerformanceTab(r) {
+  const perf = r.performance;
+  const pages = (r.pages || []).sort((a, b) => b.load_time - a.load_time).slice(0, 20);
+
+  let html = `
+  <div class="stat-grid" style="margin-bottom:24px">
+    <div class="stat-card"><div class="stat-label">Avg Load Time</div><div class="stat-value ${perf.avg_load_time > 2 ? 'warning' : 'success'}">${perf.avg_load_time}s</div></div>
+    <div class="stat-card"><div class="stat-label">Fast Pages (&lt;1s)</div><div class="stat-value success">${perf.fast_pages}</div></div>
+    <div class="stat-card"><div class="stat-label">Slow Pages (≥3s)</div><div class="stat-value ${perf.slow_pages > 0 ? 'danger' : 'success'}">${perf.slow_pages}</div></div>
+  </div>
+  <div class="section-title" style="font-size:15px">Page Load Times</div>
+  <div class="table-wrap"><table class="data-table"><thead><tr><th>URL</th><th>Load Time</th><th>Status</th></tr></thead><tbody>`;
+
+  pages.forEach(p => {
+    const color = p.load_time < 1 ? '#10b981' : p.load_time < 3 ? '#f59e0b' : '#ef4444';
+    html += `<tr>
+      <td class="url-cell"><a href="${p.url}" target="_blank">${truncate(p.url, 60)}</a></td>
+      <td>
+        <div class="score-bar-wrap">
+          <div class="score-mini-bar" style="max-width:120px"><div class="score-mini-fill" style="width:${Math.min(100, (p.load_time/5)*100)}%;background:${color}"></div></div>
+          <span style="font-family:var(--mono);font-size:12px;color:${color}">${p.load_time}s</span>
+        </div>
+      </td>
+      <td>${statusBadge(p.status_code)}</td>
+    </tr>`;
+  });
+
+  html += '</tbody></table></div>';
+  document.getElementById('tab-performance').innerHTML = html;
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+function newAudit() {
+  document.getElementById('results-section').style.display = 'none';
+  document.getElementById('url-input').value = '';
+  document.getElementById('start-btn').disabled = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetUI() {
+  document.getElementById('start-btn').disabled = false;
+  document.getElementById('progress-section').style.display = 'none';
+}
+
+function truncate(str, n) {
+  return str && str.length > n ? str.substring(0, n) + '…' : str || '';
+}
+
+// Enter key
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('url-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') startCrawl();
+  });
+});
+</script>
+</body>
+</html>
